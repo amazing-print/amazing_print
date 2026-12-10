@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Avoid crashing when `ActiveSupport` is partially loaded without `Object#try` or `ActiveSupport::LogSubscriber`.
+- Avoid crashing on decorated ActiveRecord records (e.g. Draper) whose class does not respond to `column_names` (#156).
 
 ## v3.0.0
 
