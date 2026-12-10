@@ -106,6 +106,48 @@ RSpec.describe 'AmazingPrint/ActiveRecord', skip: -> { !ExtVerifier.has_rails? }
     end
   end
 
+  describe 'Decorated record' do
+    # Mimics a Draper decorator: it claims to be the record it wraps, but its
+    # class does not respond to ActiveRecord class methods like column_names.
+    let(:decorator_class) do
+      Class.new do
+        def initialize(object)
+          @object = object
+        end
+
+        def kind_of?(klass)
+          super || @object.is_a?(klass)
+        end
+        alias_method :is_a?, :kind_of?
+
+        def to_s
+          @object.to_s
+        end
+
+        def attributes
+          @object.attributes
+        end
+      end
+    end
+
+    before do
+      @ap = AmazingPrint::Inspector.new(colors: :none)
+    end
+
+    it 'shows the attributes of the decorated record' do
+      email = Email.new(email_address: 'diana@example.com')
+      out = @ap.awesome(decorator_class.new(email))
+      str = <<~EOS.strip
+        #<Email:placeholder_id> {
+                       "id" => nil,
+                  "user_id" => nil,
+            "email_address" => "diana@example.com"
+        }
+      EOS
+      expect(out).to be_similar_to(str)
+    end
+  end
+
   describe 'ActiveRecord collection with counter cache', skip: -> { !defined?(Rails) || Rails::VERSION::STRING < '7.1.0' }.call do
     before do
       @ap = AmazingPrint::Inspector.new(colors: :none)

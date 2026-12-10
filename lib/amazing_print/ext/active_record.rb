@@ -49,7 +49,9 @@ module AmazingPrint
       return object.inspect unless defined?(::ActiveSupport::OrderedHash)
       return awesome_object(object) if @options[:raw]
 
-      data = if object.class.column_names == object.attributes.keys
+      # Decorators (e.g. Draper) pass is_a?(ActiveRecord::Base) but their class
+      # may not respond to column_names: show their attributes instead.
+      data = if object.class.respond_to?(:column_names) && object.class.column_names == object.attributes.keys
                object.class.column_names.each_with_object(::ActiveSupport::OrderedHash.new) do |name, hash|
                  if object.has_attribute?(name) || object.new_record?
                    value = object.respond_to?(name) ? object.send(name) : object.read_attribute(name)
