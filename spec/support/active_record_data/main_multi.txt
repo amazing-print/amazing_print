@@ -9,7 +9,7 @@
         @_touch_record = nil,
         @_trigger_destroy_callback = nil,
         @_trigger_update_callback = nil,
-        @association_cache = {},
+        @association_cache = nil,
         @destroyed = false,
         @marked_for_destruction = false,
         @mutations_before_last_save = nil,
@@ -21,62 +21,10 @@
         @strict_loading = false,
         attr_accessor :_last_transaction_return_status = nil,
         attr_accessor :_new_record_before_last_commit = nil,
-        attr_accessor :attributes = #<ActiveModel::AttributeSet:placeholder_id
-            @attributes = {
-                     "admin" => #<ActiveModel::Attribute::FromUser:placeholder_id
-                    @original_attribute = #<ActiveModel::Attribute::FromDatabase:placeholder_id
-                        @original_attribute = nil,
-                        attr_reader :name = "admin",
-                        attr_reader :type = #<ActiveModel::Type::Boolean:placeholder_id
-                            attr_reader :limit = nil,
-                            attr_reader :precision = nil,
-                            attr_reader :scale = nil
-                        >,
-                        attr_reader :value_before_type_cast = nil
-                    >,
-                    attr_reader :name = "admin",
-                    attr_reader :type = #<ActiveModel::Type::Boolean:placeholder_id
-                        attr_reader :limit = nil,
-                        attr_reader :precision = nil,
-                        attr_reader :scale = nil
-                    >,
-                    attr_reader :value_before_type_cast = false
-                >,
-                "created_at" => #<ActiveModel::Attribute::FromUser:placeholder_id
-                    @original_attribute = #<ActiveModel::Attribute::FromDatabase:placeholder_id
-                        @original_attribute = nil,
-                        attr_reader :name = "created_at",
-                        attr_reader :type = #<ActiveRecord::Type::DateTime:placeholder_id
-                            @timezone = nil,
-                            attr_reader :limit = nil,
-                            attr_reader :precision = 6,
-                            attr_reader :scale = nil
-                        >,
-                        attr_reader :value_before_type_cast = nil
-                    >,
-                    attr_reader :name = "created_at",
-                    attr_reader :type = #<ActiveRecord::Type::DateTime:placeholder_id
-                        @timezone = nil,
-                        attr_reader :limit = nil,
-                        attr_reader :precision = 6,
-                        attr_reader :scale = nil
-                    >,
-                    attr_reader :value_before_type_cast = "?"
-                >,
-                        "id" => #<ActiveModel::Attribute::FromDatabase:placeholder_id
-                    @original_attribute = nil,
-                    attr_reader :name = "id",
-                    attr_reader :type = #<ActiveRecord::ConnectionAdapters::SQLite3Adapter::SQLite3Integer:placeholder_id
-                        @max = 9223372036854775808,
-                        @min = -9223372036854775808,
-                        attr_reader :limit = nil,
-                        attr_reader :precision = nil,
-                        attr_reader :scale = nil
-                    >,
-                    attr_reader :value = nil,
-                    attr_reader :value_before_type_cast = nil
-                >,
-                      "name" => #<ActiveModel::Attribute::FromUser:placeholder_id
+        attr_accessor :attributes = #<ActiveModel::LazyIndexedAttributeSet:placeholder_id
+            @attributes = [
+                [0] nil,
+                [1] #<ActiveModel::Attribute::FromUser:placeholder_id
                     @original_attribute = #<ActiveModel::Attribute::FromDatabase:placeholder_id
                         @original_attribute = nil,
                         attr_reader :name = "name",
@@ -87,6 +35,7 @@
                             attr_reader :precision = nil,
                             attr_reader :scale = nil
                         >,
+                        attr_reader :value = nil,
                         attr_reader :value_before_type_cast = nil
                     >,
                     attr_reader :name = "name",
@@ -99,7 +48,7 @@
                     >,
                     attr_reader :value_before_type_cast = "Diana"
                 >,
-                      "rank" => #<ActiveModel::Attribute::FromUser:placeholder_id
+                [2] #<ActiveModel::Attribute::FromUser:placeholder_id
                     @original_attribute = #<ActiveModel::Attribute::FromDatabase:placeholder_id
                         @original_attribute = nil,
                         attr_reader :name = "rank",
@@ -110,6 +59,7 @@
                             attr_reader :precision = nil,
                             attr_reader :scale = nil
                         >,
+                        attr_reader :value = nil,
                         attr_reader :value_before_type_cast = nil
                     >,
                     attr_reader :name = "rank",
@@ -121,7 +71,173 @@
                         attr_reader :scale = nil
                     >,
                     attr_reader :value_before_type_cast = 1
+                >,
+                [3] #<ActiveModel::Attribute::FromUser:placeholder_id
+                    @original_attribute = #<ActiveModel::Attribute::FromDatabase:placeholder_id
+                        @original_attribute = nil,
+                        attr_reader :name = "admin",
+                        attr_reader :type = #<ActiveModel::Type::Boolean:placeholder_id
+                            attr_reader :limit = nil,
+                            attr_reader :precision = nil,
+                            attr_reader :scale = nil
+                        >,
+                        attr_reader :value = nil,
+                        attr_reader :value_before_type_cast = nil
+                    >,
+                    attr_reader :name = "admin",
+                    attr_reader :type = #<ActiveModel::Type::Boolean:placeholder_id
+                        attr_reader :limit = nil,
+                        attr_reader :precision = nil,
+                        attr_reader :scale = nil
+                    >,
+                    attr_reader :value_before_type_cast = false
+                >,
+                [4] #<ActiveModel::Attribute::FromUser:placeholder_id
+                    @original_attribute = #<ActiveModel::Attribute::FromDatabase:placeholder_id
+                        @original_attribute = nil,
+                        attr_reader :name = "created_at",
+                        attr_reader :type = #<ActiveRecord::Type::DateTime:placeholder_id
+                            @timezone = nil,
+                            attr_reader :limit = nil,
+                            attr_reader :precision = 6,
+                            attr_reader :scale = nil
+                        >,
+                        attr_reader :value = nil,
+                        attr_reader :value_before_type_cast = nil
+                    >,
+                    attr_reader :name = "created_at",
+                    attr_reader :type = #<ActiveRecord::Type::DateTime:placeholder_id
+                        @timezone = nil,
+                        attr_reader :limit = nil,
+                        attr_reader :precision = 6,
+                        attr_reader :scale = nil
+                    >,
+                    attr_reader :value_before_type_cast = "?"
                 >
+            ],
+            @casted_values = [],
+            @ctx = #<ActiveModel::AttributeSet::Builder::FromInitContext:placeholder_id
+                @defaults = [
+                    [0] #<ActiveModel::Attribute::FromDatabase:placeholder_id
+                        @original_attribute = nil,
+                        attr_reader :name = "id",
+                        attr_reader :type = #<ActiveRecord::ConnectionAdapters::SQLite3Adapter::SQLite3Integer:placeholder_id
+                            @max = 9223372036854775808,
+                            @min = -9223372036854775808,
+                            attr_reader :limit = nil,
+                            attr_reader :precision = nil,
+                            attr_reader :scale = nil
+                        >,
+                        attr_reader :value = nil,
+                        attr_reader :value_before_type_cast = nil
+                    >,
+                    [1] #<ActiveModel::Attribute::FromDatabase:placeholder_id
+                        @original_attribute = nil,
+                        attr_reader :name = "name",
+                        attr_reader :type = #<ActiveModel::Type::String:placeholder_id
+                            @false = "f",
+                            @true = "t",
+                            attr_reader :limit = nil,
+                            attr_reader :precision = nil,
+                            attr_reader :scale = nil
+                        >,
+                        attr_reader :value = nil,
+                        attr_reader :value_before_type_cast = nil
+                    >,
+                    [2] #<ActiveModel::Attribute::FromDatabase:placeholder_id
+                        @original_attribute = nil,
+                        attr_reader :name = "rank",
+                        attr_reader :type = #<ActiveRecord::ConnectionAdapters::SQLite3Adapter::SQLite3Integer:placeholder_id
+                            @max = 9223372036854775808,
+                            @min = -9223372036854775808,
+                            attr_reader :limit = nil,
+                            attr_reader :precision = nil,
+                            attr_reader :scale = nil
+                        >,
+                        attr_reader :value = nil,
+                        attr_reader :value_before_type_cast = nil
+                    >,
+                    [3] #<ActiveModel::Attribute::FromDatabase:placeholder_id
+                        @original_attribute = nil,
+                        attr_reader :name = "admin",
+                        attr_reader :type = #<ActiveModel::Type::Boolean:placeholder_id
+                            attr_reader :limit = nil,
+                            attr_reader :precision = nil,
+                            attr_reader :scale = nil
+                        >,
+                        attr_reader :value = nil,
+                        attr_reader :value_before_type_cast = nil
+                    >,
+                    [4] #<ActiveModel::Attribute::FromDatabase:placeholder_id
+                        @original_attribute = nil,
+                        attr_reader :name = "created_at",
+                        attr_reader :type = #<ActiveRecord::Type::DateTime:placeholder_id
+                            @timezone = nil,
+                            attr_reader :limit = nil,
+                            attr_reader :precision = 6,
+                            attr_reader :scale = nil
+                        >,
+                        attr_reader :value = nil,
+                        attr_reader :value_before_type_cast = nil
+                    >
+                ],
+                @names = [
+                    [0] "id",
+                    [1] "name",
+                    [2] "rank",
+                    [3] "admin",
+                    [4] "created_at"
+                ],
+                @type_keys_lut = [
+                    [0] true,
+                    [1] true,
+                    [2] true,
+                    [3] true,
+                    [4] true
+                ],
+                @types = [
+                    [0] #<ActiveRecord::ConnectionAdapters::SQLite3Adapter::SQLite3Integer:placeholder_id
+                        @max = 9223372036854775808,
+                        @min = -9223372036854775808,
+                        attr_reader :limit = nil,
+                        attr_reader :precision = nil,
+                        attr_reader :scale = nil
+                    >,
+                    [1] #<ActiveModel::Type::String:placeholder_id
+                        @false = "f",
+                        @true = "t",
+                        attr_reader :limit = nil,
+                        attr_reader :precision = nil,
+                        attr_reader :scale = nil
+                    >,
+                    [2] #<ActiveRecord::ConnectionAdapters::SQLite3Adapter::SQLite3Integer:placeholder_id
+                        @max = 9223372036854775808,
+                        @min = -9223372036854775808,
+                        attr_reader :limit = nil,
+                        attr_reader :precision = nil,
+                        attr_reader :scale = nil
+                    >,
+                    [3] #<ActiveModel::Type::Boolean:placeholder_id
+                        attr_reader :limit = nil,
+                        attr_reader :precision = nil,
+                        attr_reader :scale = nil
+                    >,
+                    [4] #<ActiveRecord::Type::DateTime:placeholder_id
+                        @timezone = nil,
+                        attr_reader :limit = nil,
+                        attr_reader :precision = 6,
+                        attr_reader :scale = nil
+                    >
+                ]
+            >,
+            @materialized = false,
+            @row = [],
+            attr_reader :indexes = {
+                     "admin" => 3,
+                "created_at" => 4,
+                        "id" => 0,
+                      "name" => 1,
+                      "rank" => 2
             }
         >,
         attr_accessor :destroyed_by_association = nil,
@@ -137,7 +253,7 @@
         @_touch_record = nil,
         @_trigger_destroy_callback = nil,
         @_trigger_update_callback = nil,
-        @association_cache = {},
+        @association_cache = nil,
         @destroyed = false,
         @marked_for_destruction = false,
         @mutations_before_last_save = nil,
@@ -149,62 +265,10 @@
         @strict_loading = false,
         attr_accessor :_last_transaction_return_status = nil,
         attr_accessor :_new_record_before_last_commit = nil,
-        attr_accessor :attributes = #<ActiveModel::AttributeSet:placeholder_id
-            @attributes = {
-                     "admin" => #<ActiveModel::Attribute::FromUser:placeholder_id
-                    @original_attribute = #<ActiveModel::Attribute::FromDatabase:placeholder_id
-                        @original_attribute = nil,
-                        attr_reader :name = "admin",
-                        attr_reader :type = #<ActiveModel::Type::Boolean:placeholder_id
-                            attr_reader :limit = nil,
-                            attr_reader :precision = nil,
-                            attr_reader :scale = nil
-                        >,
-                        attr_reader :value_before_type_cast = nil
-                    >,
-                    attr_reader :name = "admin",
-                    attr_reader :type = #<ActiveModel::Type::Boolean:placeholder_id
-                        attr_reader :limit = nil,
-                        attr_reader :precision = nil,
-                        attr_reader :scale = nil
-                    >,
-                    attr_reader :value_before_type_cast = true
-                >,
-                "created_at" => #<ActiveModel::Attribute::FromUser:placeholder_id
-                    @original_attribute = #<ActiveModel::Attribute::FromDatabase:placeholder_id
-                        @original_attribute = nil,
-                        attr_reader :name = "created_at",
-                        attr_reader :type = #<ActiveRecord::Type::DateTime:placeholder_id
-                            @timezone = nil,
-                            attr_reader :limit = nil,
-                            attr_reader :precision = 6,
-                            attr_reader :scale = nil
-                        >,
-                        attr_reader :value_before_type_cast = nil
-                    >,
-                    attr_reader :name = "created_at",
-                    attr_reader :type = #<ActiveRecord::Type::DateTime:placeholder_id
-                        @timezone = nil,
-                        attr_reader :limit = nil,
-                        attr_reader :precision = 6,
-                        attr_reader :scale = nil
-                    >,
-                    attr_reader :value_before_type_cast = "?"
-                >,
-                        "id" => #<ActiveModel::Attribute::FromDatabase:placeholder_id
-                    @original_attribute = nil,
-                    attr_reader :name = "id",
-                    attr_reader :type = #<ActiveRecord::ConnectionAdapters::SQLite3Adapter::SQLite3Integer:placeholder_id
-                        @max = 9223372036854775808,
-                        @min = -9223372036854775808,
-                        attr_reader :limit = nil,
-                        attr_reader :precision = nil,
-                        attr_reader :scale = nil
-                    >,
-                    attr_reader :value = nil,
-                    attr_reader :value_before_type_cast = nil
-                >,
-                      "name" => #<ActiveModel::Attribute::FromUser:placeholder_id
+        attr_accessor :attributes = #<ActiveModel::LazyIndexedAttributeSet:placeholder_id
+            @attributes = [
+                [0] nil,
+                [1] #<ActiveModel::Attribute::FromUser:placeholder_id
                     @original_attribute = #<ActiveModel::Attribute::FromDatabase:placeholder_id
                         @original_attribute = nil,
                         attr_reader :name = "name",
@@ -215,6 +279,7 @@
                             attr_reader :precision = nil,
                             attr_reader :scale = nil
                         >,
+                        attr_reader :value = nil,
                         attr_reader :value_before_type_cast = nil
                     >,
                     attr_reader :name = "name",
@@ -227,7 +292,7 @@
                     >,
                     attr_reader :value_before_type_cast = "Laura"
                 >,
-                      "rank" => #<ActiveModel::Attribute::FromUser:placeholder_id
+                [2] #<ActiveModel::Attribute::FromUser:placeholder_id
                     @original_attribute = #<ActiveModel::Attribute::FromDatabase:placeholder_id
                         @original_attribute = nil,
                         attr_reader :name = "rank",
@@ -238,6 +303,7 @@
                             attr_reader :precision = nil,
                             attr_reader :scale = nil
                         >,
+                        attr_reader :value = nil,
                         attr_reader :value_before_type_cast = nil
                     >,
                     attr_reader :name = "rank",
@@ -249,7 +315,173 @@
                         attr_reader :scale = nil
                     >,
                     attr_reader :value_before_type_cast = 2
+                >,
+                [3] #<ActiveModel::Attribute::FromUser:placeholder_id
+                    @original_attribute = #<ActiveModel::Attribute::FromDatabase:placeholder_id
+                        @original_attribute = nil,
+                        attr_reader :name = "admin",
+                        attr_reader :type = #<ActiveModel::Type::Boolean:placeholder_id
+                            attr_reader :limit = nil,
+                            attr_reader :precision = nil,
+                            attr_reader :scale = nil
+                        >,
+                        attr_reader :value = nil,
+                        attr_reader :value_before_type_cast = nil
+                    >,
+                    attr_reader :name = "admin",
+                    attr_reader :type = #<ActiveModel::Type::Boolean:placeholder_id
+                        attr_reader :limit = nil,
+                        attr_reader :precision = nil,
+                        attr_reader :scale = nil
+                    >,
+                    attr_reader :value_before_type_cast = true
+                >,
+                [4] #<ActiveModel::Attribute::FromUser:placeholder_id
+                    @original_attribute = #<ActiveModel::Attribute::FromDatabase:placeholder_id
+                        @original_attribute = nil,
+                        attr_reader :name = "created_at",
+                        attr_reader :type = #<ActiveRecord::Type::DateTime:placeholder_id
+                            @timezone = nil,
+                            attr_reader :limit = nil,
+                            attr_reader :precision = 6,
+                            attr_reader :scale = nil
+                        >,
+                        attr_reader :value = nil,
+                        attr_reader :value_before_type_cast = nil
+                    >,
+                    attr_reader :name = "created_at",
+                    attr_reader :type = #<ActiveRecord::Type::DateTime:placeholder_id
+                        @timezone = nil,
+                        attr_reader :limit = nil,
+                        attr_reader :precision = 6,
+                        attr_reader :scale = nil
+                    >,
+                    attr_reader :value_before_type_cast = "?"
                 >
+            ],
+            @casted_values = [],
+            @ctx = #<ActiveModel::AttributeSet::Builder::FromInitContext:placeholder_id
+                @defaults = [
+                    [0] #<ActiveModel::Attribute::FromDatabase:placeholder_id
+                        @original_attribute = nil,
+                        attr_reader :name = "id",
+                        attr_reader :type = #<ActiveRecord::ConnectionAdapters::SQLite3Adapter::SQLite3Integer:placeholder_id
+                            @max = 9223372036854775808,
+                            @min = -9223372036854775808,
+                            attr_reader :limit = nil,
+                            attr_reader :precision = nil,
+                            attr_reader :scale = nil
+                        >,
+                        attr_reader :value = nil,
+                        attr_reader :value_before_type_cast = nil
+                    >,
+                    [1] #<ActiveModel::Attribute::FromDatabase:placeholder_id
+                        @original_attribute = nil,
+                        attr_reader :name = "name",
+                        attr_reader :type = #<ActiveModel::Type::String:placeholder_id
+                            @false = "f",
+                            @true = "t",
+                            attr_reader :limit = nil,
+                            attr_reader :precision = nil,
+                            attr_reader :scale = nil
+                        >,
+                        attr_reader :value = nil,
+                        attr_reader :value_before_type_cast = nil
+                    >,
+                    [2] #<ActiveModel::Attribute::FromDatabase:placeholder_id
+                        @original_attribute = nil,
+                        attr_reader :name = "rank",
+                        attr_reader :type = #<ActiveRecord::ConnectionAdapters::SQLite3Adapter::SQLite3Integer:placeholder_id
+                            @max = 9223372036854775808,
+                            @min = -9223372036854775808,
+                            attr_reader :limit = nil,
+                            attr_reader :precision = nil,
+                            attr_reader :scale = nil
+                        >,
+                        attr_reader :value = nil,
+                        attr_reader :value_before_type_cast = nil
+                    >,
+                    [3] #<ActiveModel::Attribute::FromDatabase:placeholder_id
+                        @original_attribute = nil,
+                        attr_reader :name = "admin",
+                        attr_reader :type = #<ActiveModel::Type::Boolean:placeholder_id
+                            attr_reader :limit = nil,
+                            attr_reader :precision = nil,
+                            attr_reader :scale = nil
+                        >,
+                        attr_reader :value = nil,
+                        attr_reader :value_before_type_cast = nil
+                    >,
+                    [4] #<ActiveModel::Attribute::FromDatabase:placeholder_id
+                        @original_attribute = nil,
+                        attr_reader :name = "created_at",
+                        attr_reader :type = #<ActiveRecord::Type::DateTime:placeholder_id
+                            @timezone = nil,
+                            attr_reader :limit = nil,
+                            attr_reader :precision = 6,
+                            attr_reader :scale = nil
+                        >,
+                        attr_reader :value = nil,
+                        attr_reader :value_before_type_cast = nil
+                    >
+                ],
+                @names = [
+                    [0] "id",
+                    [1] "name",
+                    [2] "rank",
+                    [3] "admin",
+                    [4] "created_at"
+                ],
+                @type_keys_lut = [
+                    [0] true,
+                    [1] true,
+                    [2] true,
+                    [3] true,
+                    [4] true
+                ],
+                @types = [
+                    [0] #<ActiveRecord::ConnectionAdapters::SQLite3Adapter::SQLite3Integer:placeholder_id
+                        @max = 9223372036854775808,
+                        @min = -9223372036854775808,
+                        attr_reader :limit = nil,
+                        attr_reader :precision = nil,
+                        attr_reader :scale = nil
+                    >,
+                    [1] #<ActiveModel::Type::String:placeholder_id
+                        @false = "f",
+                        @true = "t",
+                        attr_reader :limit = nil,
+                        attr_reader :precision = nil,
+                        attr_reader :scale = nil
+                    >,
+                    [2] #<ActiveRecord::ConnectionAdapters::SQLite3Adapter::SQLite3Integer:placeholder_id
+                        @max = 9223372036854775808,
+                        @min = -9223372036854775808,
+                        attr_reader :limit = nil,
+                        attr_reader :precision = nil,
+                        attr_reader :scale = nil
+                    >,
+                    [3] #<ActiveModel::Type::Boolean:placeholder_id
+                        attr_reader :limit = nil,
+                        attr_reader :precision = nil,
+                        attr_reader :scale = nil
+                    >,
+                    [4] #<ActiveRecord::Type::DateTime:placeholder_id
+                        @timezone = nil,
+                        attr_reader :limit = nil,
+                        attr_reader :precision = 6,
+                        attr_reader :scale = nil
+                    >
+                ]
+            >,
+            @materialized = false,
+            @row = [],
+            attr_reader :indexes = {
+                     "admin" => 3,
+                "created_at" => 4,
+                        "id" => 0,
+                      "name" => 1,
+                      "rank" => 2
             }
         >,
         attr_accessor :destroyed_by_association = nil,

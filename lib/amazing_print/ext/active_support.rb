@@ -12,10 +12,22 @@ module AmazingPrint
       base.send :alias_method, :cast, :cast_with_active_support
     end
 
+    def self.apply_colorize_logging!
+      colorize_logging =
+        if defined?(::ActiveSupport) && ::ActiveSupport.respond_to?(:colorize_logging)
+          ::ActiveSupport.colorize_logging
+        elsif defined?(::ActiveSupport::LogSubscriber) && ::ActiveSupport::LogSubscriber.respond_to?(:colorize_logging)
+          ::ActiveSupport::LogSubscriber.colorize_logging
+        end
+
+      AmazingPrint.force_colors!(colors: colorize_logging) unless colorize_logging.nil?
+    end
+
     def cast_with_active_support(object, type)
       cast = cast_without_active_support(object, type)
       if defined?(::ActiveSupport) && defined?(::HashWithIndifferentAccess)
-        if (defined?(::ActiveSupport::TimeWithZone) && object.is_a?(::ActiveSupport::TimeWithZone)) || object.is_a?(::Date)
+        if (defined?(::ActiveSupport::TimeWithZone) && object.is_a?(::ActiveSupport::TimeWithZone)) ||
+           (defined?(::Date) && object.is_a?(::Date))
           cast = :active_support_time
         elsif object.is_a?(::HashWithIndifferentAccess)
           cast = :hash_with_indifferent_access
@@ -42,6 +54,4 @@ AmazingPrint::Formatter.include AmazingPrint::ActiveSupport
 #
 # Colorize Rails logs.
 #
-AmazingPrint.force_colors!(
-  colors: ActiveSupport.try(:colorize_logging) || ActiveSupport::LogSubscriber.try(:colorize_logging)
-)
+AmazingPrint::ActiveSupport.apply_colorize_logging!

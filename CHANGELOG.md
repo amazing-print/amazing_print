@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Avoid crashing when `ActiveSupport` is partially loaded without `Object#try` or `ActiveSupport::LogSubscriber`.
+
 ## v3.0.0
 
 - Support Rails 8.2 (#144, #158)

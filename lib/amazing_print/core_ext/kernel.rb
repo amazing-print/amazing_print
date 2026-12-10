@@ -11,7 +11,7 @@ module Kernel
     awesome = ap.awesome self
     if options[:html]
       awesome = "<pre>#{awesome}</pre>"
-      awesome = awesome.html_safe if defined? ActiveSupport
+      awesome = awesome.html_safe if defined?(ActiveSupport) && awesome.respond_to?(:html_safe)
     end
     awesome
   end
