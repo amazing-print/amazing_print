@@ -74,16 +74,17 @@ module AmazingPrint
       end
 
       def generate_printable_tuples
+        index_width = width(tuples)
+        name_width, args_width = name_and_args_width
+
         tuples.map.with_index do |item, index|
-          tuple_prefix(index, width(tuples)).tap do |temp|
-            indented { temp << tuple_template(item) }
+          tuple_prefix(index, index_width).tap do |temp|
+            indented { temp << tuple_template(item, name_width, args_width) }
           end
         end
       end
 
-      def tuple_template(item)
-        name_width, args_width = name_and_args_width
-
+      def tuple_template(item, name_width, args_width)
         [
           colorize(item[0].rjust(name_width), :method),
           colorize(item[1].ljust(args_width), :args),
