@@ -475,6 +475,28 @@ RSpec.describe 'Methods arrays' do
     expect { arr.ai(colors: :none) }.not_to raise_error
     expect(arr.ai(colors: :none)).to match(/\s+\[:wtf\]\(\?\)\s+\?/) # [ :wtf ].to_s => [:wtf]
   end
+
+  it 'computes name and argument column widths once when formatting a methods array' do
+    stub_dotfile!
+    obj = Object.new
+    obj.define_singleton_method(:a) { |x| x }
+    obj.define_singleton_method(:longer_method) { |first, *rest| [first, rest] }
+
+    methods = obj.singleton_methods
+    inspector = AmazingPrint::Inspector.new(colors: :none)
+    formatter = AmazingPrint::Formatters::ArrayFormatter.new(methods, inspector)
+    expect(formatter).to receive(:name_and_args_width).once.and_call_original
+
+    out = formatter.format
+    expect(out).to eq(
+      [
+        '[',
+        "    [0]             a(x)            #{obj}",
+        "    [1] longer_method(first, *rest) #{obj}",
+        ']'
+      ].join("\n")
+    )
+  end
 end
 
 # rubocop:enable Lint/ConstantDefinitionInBlock
