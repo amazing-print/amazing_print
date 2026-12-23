@@ -33,45 +33,21 @@ module AwesomeMethodArray # :nodoc:
   #
   def grep(pattern, &blk)
     #
-    # The following looks rather insane and I've sent numerous hours trying
-    # to figure it out. The problem is that if grep gets called with the
-    # block, for example:
+    # $~ (and therefore $1 etc.) is local to the method that called us, so when
+    # grep is called with a block, for example:
     #
     #    [].methods.grep(/(.+?)_by/) { $1.to_sym }
     #
-    # ...then simple:
+    # ...then simply passing the block to super doesn't set $1 within it. To
+    # work around that we assign $~ through the block's binding.
     #
-    #    original_grep(pattern, &blk)
-    #
-    # doesn't set $1 within the grep block which causes nil.to_sym failure.
-    # The workaround below has been tested with Ruby 1.8.7/Rails 2.3.8 and
-    # Ruby 1.9.2/Rails 3.0.0. For more info see the following thread dating
-    # back to 2003 when Ruby 1.8.0 was as fresh off the grill as Ruby 1.9.2
-    # is in 2010 :-)
-    #
-    # http://www.justskins.com/forums/bug-when-rerouting-string-52852.html
-    #
-    # BTW, if you figure out a better way of intercepting Array#grep please
-    # let me know: twitter.com/mid -- or just say hi so I know you've read
-    # the comment :-)
+    # Security: only ever eval a constant string here. Interpolating method
+    # names or the pattern allows code injection (CVE-2026-67986).
     #
     arr = if blk
+            set_last_match = last_match_setter(blk) if Regexp === pattern
             super do |match|
-              #
-              # The binding can only be used with Ruby-defined methods, therefore
-              # we must rescue potential "ArgumentError: Can't create Binding from
-              # C level Proc" error.
-              #
-              # For example, the following raises ArgumentError since #succ method
-              # is defined in C.
-              #
-              # [ 0, 1, 2, 3, 4 ].grep(1..2, &:succ)
-              #
-              begin
-                eval("%Q/#{match.to_s.gsub('/', '\/')}/ =~ #{pattern.inspect}", blk.binding, __FILE__, __LINE__)
-              rescue StandardError
-                ArgumentError
-              end
+              set_last_match&.call(Regexp.last_match)
               yield match
             end
           else
@@ -80,5 +56,15 @@ module AwesomeMethodArray # :nodoc:
     arr.instance_variable_set(:@__awesome_methods__, instance_variable_get(:@__awesome_methods__))
     arr.select! { |item| item.is_a?(Symbol) || item.is_a?(String) } # grep block might return crap.
     arr
+  end
+
+  private
+
+  # Use -> because proc or lambda would be method calls on the block's self, which may override them.
+  def last_match_setter(blk)
+    blk.binding.eval('->(last_match) { $~ = last_match }', __FILE__, __LINE__)
+  rescue StandardError
+    # Procs like &:succ have no usable binding: ArgumentError on CRuby, NullPointerException on JRuby.
+    nil
   end
 end

@@ -434,6 +434,24 @@ RSpec.describe 'Methods arrays' do
     expect(out).to eq(%i[one two])
   end
 
+  it 'preserves grep captures when the block receiver defines proc' do
+    receiver = Struct.new(:proc).new(:shadowed)
+    out = receiver.instance_eval do
+      methods.grep(/\A(to)_s\z/) { Regexp.last_match(1) }
+    end
+
+    expect(out).to eq(['to'])
+  end
+
+  it 'accepts grep patterns that implement === without is_a?' do
+    pattern = BasicObject.new
+    def pattern.===(name)
+      name == :to_s
+    end
+
+    expect([].methods.grep(pattern, &:to_s)).to eq(['to_s'])
+  end
+
   it 'obj1.methods.grep(pattern, &block) should be awesome printed' do
     stub_dotfile!
     class Hello
@@ -448,6 +466,36 @@ RSpec.describe 'Methods arrays' do
 
     out = Hello.methods.grep(/^m(\d)$/) { %w[none one][Regexp.last_match(1).to_i] }.ai(colors: :none)
     expect(out).to eq("[\n    [0] none() Hello\n    [1]  one() Hello\n]")
+  end
+
+  # CVE-2026-67986
+  describe 'obj1.methods.grep(pattern, &block) code injection' do
+    let(:payload) { '#{Hello.injected}' } # rubocop:disable Lint/InterpolationCheck
+
+    before do
+      class Hello
+        def self.m_one; end
+
+        def self.injected; end
+      end
+    end
+
+    it 'does not evaluate method names' do
+      expect(Hello).not_to receive(:injected)
+
+      name = :"m_#{payload}/"
+      Hello.define_singleton_method(name) { nil }
+
+      out = Hello.methods.grep(/^m_(.+)$/) { Regexp.last_match(1) }
+      expect(out).to contain_exactly('one', "#{payload}/")
+    end
+
+    it 'does not evaluate the source of the pattern' do
+      expect(Hello).not_to receive(:injected)
+
+      out = Hello.methods.grep(Regexp.new("^m_(one)$|#{payload}")) { Regexp.last_match(1) }
+      expect(out).to eq(%w[one])
+    end
   end
 
   # See https://github.com/awesome-print/awesome_print/issues/30 for details.

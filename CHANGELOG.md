@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fix code injection in `AwesomeMethodArray#grep` when called with a block (CVE-2026-67986).
 - Compute method list column widths once per array instead of once per method in `ArrayFormatter`.
 - Avoid crashing when `ActiveSupport` is partially loaded without `Object#try` or `ActiveSupport::LogSubscriber`.
 - Avoid crashing on decorated ActiveRecord records (e.g. Draper) whose class does not respond to `column_names` (#156).
