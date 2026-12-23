@@ -16,6 +16,9 @@ Lint/StructNewOverride:
 Metrics/ClassLength:
   Max: 250
 
+Style/CaseEquality:
+  AllowOnConstant: true
+
 Style/FrozenStringLiteralComment:
   Exclude:
     - gemfiles/*
