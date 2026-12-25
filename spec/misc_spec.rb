@@ -215,16 +215,34 @@ RSpec.describe 'AmazingPrint' do
       Object.instance_eval { remove_const :IRB }
     end
 
-    it 'handles NoMethodError on IRB implicit #ai' do
-      module IRB; class Irb; end; end
-      irb_context = double('irb_context', last_value: BasicObject.new)
-      IRB.define_singleton_method :version, -> { 'test_version' }
-      irb = IRB::Irb.new
-      irb.instance_eval { @context = irb_context }
-      AmazingPrint.irb!
-      expect(irb).to receive(:puts).with("(Object doesn't support #ai)")
-      expect { irb.output_value }.not_to raise_error
-      Object.instance_eval { remove_const :IRB }
+    # Runs in a new process, as other examples define their own IRB constant.
+    it 'prints results through an IRB inspector' do
+      script = <<~RUBY
+        require 'irb'
+        require 'amazing_print'
+        IRB.setup(nil, argv: ['-f'])
+        IRB.conf[:USE_PAGER] = false
+        original = IRB::Irb.instance_method(:output_value)
+        AmazingPrint.irb!
+        irb = IRB::Irb.new
+        irb.context.return_format = "=> %s\\n"
+        [{ answer: [42] }, BasicObject.new].each do |value|
+          irb.context.set_last_value(value)
+          irb.output_value
+        end
+        puts IRB::Irb.instance_method(:output_value) == original, irb.context.inspect_mode
+        IRB.conf[:MAIN_CONTEXT] = irb.context
+        irb.context.inspect_mode = :p
+        AmazingPrint.irb!
+        puts irb.context.inspect_mode
+      RUBY
+      lib = File.expand_path('../lib', __dir__)
+      output = IO.popen([RbConfig.ruby, '-I', lib, '-e', script], &:read)
+
+      expect(output).to include('=> ', { answer: [42] }.ai(plain: true), "(Object doesn't support #ai)")
+      # output_value untouched, :ap selected, and selected again after a switch
+      expect(output).to include("true\nap\n")
+      expect(output).to end_with("\nap\n")
     end
 
     describe 'rdbg!' do
