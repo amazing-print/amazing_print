@@ -27,14 +27,17 @@ module AmazingPrint
       end.new
     end
 
+    # Registered as an IRB inspector, so IRB keeps its pager, return format,
+    # truncation on assignment and `conf.inspect_mode` switching.
     def usual_rb
-      IRB::Irb.class_eval do
-        def output_value(_omit = false) # rubocop:disable Style/OptionalBooleanParameter
-          ap @context.last_value
-        rescue NoMethodError
-          puts "(Object doesn't support #ai)"
-        end
+      IRB::Inspector.def_inspector(:ap) do |value, colorize: true|
+        value.ai(colorize ? {} : { plain: true })
+      rescue NoMethodError
+        "(Object doesn't support #ai)"
       end
+      IRB.conf[:INSPECT_MODE] = :ap
+      # The session already exists when irb! is called at the prompt.
+      IRB.conf[:MAIN_CONTEXT]&.inspect_mode = :ap
     end
 
     def irb!

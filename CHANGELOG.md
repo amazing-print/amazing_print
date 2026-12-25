@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `AmazingPrint.irb!` now registers an `:ap` IRB inspector instead of overriding `IRB::Irb#output_value`, so the pager, return format, truncation on assignment and `conf.inspect_mode` work again (#162).
 - Fix code injection in `AwesomeMethodArray#grep` when called with a block (CVE-2026-67986).
 - Compute method list column widths once per array instead of once per method in `ArrayFormatter`.
 - Avoid crashing when `ActiveSupport` is partially loaded without `Object#try` or `ActiveSupport::LogSubscriber`.

@@ -10,6 +10,7 @@ gem 'appraisal', '~> 2.5'
 
 gem 'bigdecimal'
 gem 'fakefs', '~> 1.2'
+gem 'irb'
 gem 'logger', '~> 1.7'
 gem 'nokogiri', '~> 1.19.1'
 gem 'ostruct'
